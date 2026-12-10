@@ -93,6 +93,15 @@ html.lenis, html.lenis body { height: auto; }
 .motion-character { display: inline-block; transform-origin: 50% 100%; }
 .motion-type-measure { position: absolute; visibility: hidden; display: inline-block; white-space: pre; padding: 0; margin: 0; border: 0; }
 .motion-text { display: inline; }
+/* A long unbroken word must fit its own grid track, including the reveal mask's
+   ink allowance. Keep the index and note in their original columns. */
+.section-masthead .section-title { container-type: inline-size; min-width: 0; overflow-wrap: anywhere; }
+.section-masthead .section-title .motion-text {
+    display: block;
+    font-size: min(1em, calc((100cqi - .1em) / var(--motion-title-em-width, 1)));
+    letter-spacing: -.085em;
+    padding-inline-end: .1em;
+}
 .rolling-mask { position: relative; display: inline-block; overflow: hidden; vertical-align: middle; line-height: 1.35; }
 .rolling-original, .rolling-clone { display: block; transition: transform var(--motion-medium) var(--ease-reveal); }
 .rolling-clone { position: absolute; inset: 0; transform: translateY(110%); }

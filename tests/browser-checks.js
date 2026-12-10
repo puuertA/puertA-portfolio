@@ -13,6 +13,13 @@
     const originalFetch = window.fetch;
     const originalMatchMedia = window.matchMedia;
     try {
+        check('section titles fit their columns and leave notes unobstructed', $$('.section-masthead').every(header => {
+            const title = header.querySelector('.section-title');
+            const note = header.querySelector('.section-note');
+            const edge = Math.max(...[...title.querySelectorAll('.motion-word-mask')].map(word => word.getBoundingClientRect().right));
+            return edge <= title.getBoundingClientRect().right + 1
+                && (getComputedStyle(note).display === 'none' || edge < note.getBoundingClientRect().left);
+        }));
         if (!document.body.classList.contains('motion-reduced')) {
             const controls = ['.hero-actions .btn', '.sobre-card-footer .btn', '.academic-coursework li', '.project-nav', '.gallery-nav'];
             check('small interactions keep an enabled movement transition', controls.every(selector => {

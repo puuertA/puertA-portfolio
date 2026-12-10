@@ -97,6 +97,7 @@
             return { sample, characters: all('.motion-character', word) };
         });
         const widths = [];
+        let longestWord = 0;
         // Native caret positions retain the font's kerning. Independent inline
         // blocks otherwise widen words and can push a final letter to a new line.
         measurements.forEach(({ sample, characters }) => {
@@ -104,6 +105,7 @@
             let offset = 0;
             range.setStart(sample.firstChild, 0); range.collapse(true);
             let left = range.getBoundingClientRect().left;
+            const start = left;
             characters.forEach(character => {
                 offset += character.textContent.length;
                 range.setStart(sample.firstChild, offset); range.collapse(true);
@@ -111,8 +113,10 @@
                 widths.push({ character, width: (right - left) / size });
                 left = right;
             });
+            longestWord = Math.max(longestWord, (left - start) / size);
         });
         measurements.forEach(({ sample }) => sample.remove());
+        title.style.setProperty('--motion-title-em-width', String(longestWord));
         widths.forEach(({ character, width }) => { character.style.inlineSize = `${width}em`; });
     }
     function reveal(element) {
