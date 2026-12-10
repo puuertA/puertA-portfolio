@@ -48,6 +48,12 @@
         await wait(850);
         check('rapid navigation resolves latest destination', location.hash === '#projetos' && !$('.motion-curtain.is-running'));
         for (const index of [1, 4, 2, 6, 0, 1]) { setProject(index); await wait(35); }
+        if (window.gsap && !document.body.classList.contains('motion-reduced')) {
+            const targets = $$('.project-card.active .project-title, .project-card.active .tag, .project-card.active .project-description');
+            const jumps = gsap.getTweensOf(targets).filter(tween => String(tween.vars.ease).startsWith('elastic'));
+            check('project objects bounce on distinct staggered beats', jumps.length > 2 && new Set(jumps.map(tween => tween.startTime())).size === jumps.length);
+            check('project frame does not bounce with its contents', getComputedStyle($('.project-card.active')).transform === 'none');
+        }
         await wait(900);
         check('rapid project selection has one visible accessible card', $$('.project-card.active').length === 1 && $('.project-card.active').dataset.projectIndex === '02' && $$('.project-card:not(.active)').every(e => e.inert && e.getAttribute('aria-hidden') === 'true'));
         const gallery = $('.project-card.active .project-gallery-carousel');

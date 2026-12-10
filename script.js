@@ -79,27 +79,67 @@ function transitionToProject(index, direction = 1) {
     if (transferFocus) $$('.project-indicator')[index]?.focus({ preventScroll: true });
     $('#projectAnnouncement').textContent = `${index + 1} de ${cards.length}: ${$('.project-title', incoming).textContent}`;
     if (!canAnimate()) return;
+    const leaving = projectMotionElements(outgoing).reverse();
+    const arriving = projectMotionElements(incoming);
+    // Each object gets its own beat, including individual tags and buttons.
+    // Bound the cascade for denser projects without merging them into a group.
+    const exitStep = Math.min(0.03, 0.27 / Math.max(1, leaving.length - 1));
+    const enterStep = Math.min(0.065, 0.65 / Math.max(1, arriving.length - 1));
+    const swapAt = (leaving.length - 1) * exitStep + 0.22;
+    const travel = motion()?.tokens.distance.reveal || 20;
+    const restingOpacity = new Map(arriving.map(element => [element, Number(getComputedStyle(element).opacity)]));
     outgoing.classList.add('is-exiting');
+    incoming.classList.add('is-entering');
+    gsap.set(incoming, { autoAlpha: 0 });
+    gsap.set(arriving, {
+        autoAlpha: 0, y: travel * 1.5, x: direction * 8,
+        scale: 0.94, rotation: direction * 1.5, transformOrigin: '50% 65%'
+    });
     projectAnimation = gsap.timeline({
-        defaults: { ease: motion()?.tokens.ease.reveal || 'power3.out' },
         onComplete: () => {
             outgoing.classList.remove('is-exiting');
+            incoming.classList.remove('is-entering');
             gsap.set([outgoing, incoming], { clearProps: 'transform,opacity,visibility,clipPath,zIndex' });
-            gsap.set($$('[data-project-enter]', incoming), { clearProps: 'transform,opacity' });
+            gsap.set([...leaving, ...arriving], { clearProps: 'transform,opacity,visibility,transformOrigin' });
         }
     });
-    projectAnimation.to(outgoing, { x: -direction * 30, opacity: 0, duration: 0.22 }, 0)
-        .fromTo(incoming, { clipPath: direction > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' },
-            { clipPath: 'inset(0 0 0 0)', duration: 0.48, ease: motion()?.tokens.ease.page || 'power3.inOut' }, 0.04)
-        .fromTo($$('[data-project-enter]', incoming), { y: 16, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.36, stagger: 0.035 }, 0.18);
+    leaving.forEach((element, order) => {
+        const at = order * exitStep;
+        // Anticipation, then a small jump out. The card frame stays still.
+        projectAnimation.to(element, {
+            y: -7, scale: 1.025, rotation: -direction,
+            duration: 0.075, ease: 'power2.out'
+        }, at).to(element, {
+            y: travel * 1.3, x: -direction * 10, scale: 0.9,
+            rotation: direction * 2, opacity: 0,
+            duration: 0.145, ease: 'back.in(1.7)'
+        }, at + 0.075);
+    });
+    projectAnimation.set(outgoing, { autoAlpha: 0 }, swapAt)
+        .set(incoming, { autoAlpha: 1 }, swapAt)
+        .call(() => incoming.classList.remove('is-entering'), [], swapAt);
+    arriving.forEach((element, order) => {
+        const at = swapAt + order * enterStep;
+        // Separate opacity from the spring so text becomes readable promptly
+        // while each object overshoots and settles into its final position.
+        projectAnimation.to(element, {
+            autoAlpha: restingOpacity.get(element), duration: 0.12, ease: 'power2.out'
+        }, at).to(element, {
+            y: 0, x: 0, scale: 1, rotation: 0,
+            duration: 0.55, ease: 'elastic.out(1,0.48)'
+        }, at);
+    });
 }
 function changeProject(direction) { transitionToProject((currentProjectIndex + direction + cards.length) % cards.length, direction); }
 function setProject(index) { transitionToProject(index, index >= currentProjectIndex ? 1 : -1); }
-cards.forEach(card => {
-    $$('.project-count, .project-title, .project-status-badge, .tag, .project-description, .project-gallery-carousel, .project-buttons', card)
-        .forEach(element => element.dataset.projectEnter = '');
-});
+function projectMotionElements(card) {
+    // Hierarchy first, finishing with the smaller labels and each CTA.
+    // Never select a wrapper together with its animated descendants.
+    return ['.project-count', '.project-title', '.project-status-badge',
+        '.project-description', '.project-number-display', '.project-gallery-carousel',
+        '.project-info-icon', '.tag', '.project-buttons .btn']
+        .flatMap(selector => $$(selector, card));
+}
 syncProjects();
 
 function transitionGallerySlide(carousel, index, direction = 1) {
