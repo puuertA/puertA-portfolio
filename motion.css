@@ -14,6 +14,10 @@
     --motion-distance-reveal: 20px;
     --motion-distance-card: 4px;
     --motion-stagger: 45ms;
+    --motion-physical-transition: translate var(--motion-normal) var(--ease-hover),
+        rotate var(--motion-normal) var(--ease-hover), scale var(--motion-normal) var(--ease-hover),
+        box-shadow var(--motion-normal) var(--ease-hover), background-color var(--motion-fast),
+        color var(--motion-fast), border-color var(--motion-fast);
 }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
@@ -91,7 +95,8 @@ html.lenis, html.lenis body { height: auto; }
 .rolling-clone { position: absolute; inset: 0; transform: translateY(110%); }
 .nav-link:focus-visible .rolling-original, .footer-meta a:focus-visible .rolling-original { transform: translateY(-110%); }
 .nav-link:focus-visible .rolling-clone, .footer-meta a:focus-visible .rolling-clone { transform: translateY(0); }
-.header .nav-link { transition: background-color var(--motion-fast), color var(--motion-fast), box-shadow var(--motion-fast), translate var(--motion-fast) var(--ease-hover); }
+.header .nav-link { transform: none; transition: var(--motion-physical-transition), opacity var(--motion-fast); }
+.header .nav-link:hover { transform: none; }
 .header .nav-link::after { transition: transform var(--motion-medium) var(--ease-reveal); }
 .header .header-content { transition-duration: var(--motion-normal); }
 body, .section-hero, .section-camera, .section-sobre, .section-projetos, .section-tecnologias, .section-contato {
@@ -100,7 +105,7 @@ body, .section-hero, .section-camera, .section-sobre, .section-projetos, .sectio
 .header .nav-link.active { translate: 0 0; }
 .nav-link .rolling-mask::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform var(--motion-normal) var(--ease-reveal); }
 .nav-link.active .rolling-mask::after { transform: scaleX(1); }
-.nav-link:active { translate: 2px 2px; }
+.header .nav-link:active { translate: 2px 2px; }
 .menu-toggle span { transition: transform var(--motion-normal) var(--ease-reveal), opacity var(--motion-fast); }
 .menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
 .menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
@@ -108,14 +113,21 @@ body, .section-hero, .section-camera, .section-sobre, .section-projetos, .sectio
 
 /* Solid object interactions. Transforms used by reveal animations remain free. */
 .btn, .theme-toggle, .menu-toggle, .project-nav, .project-indicator,
-.social-card, .tech-item, .sobre-tags > span, .tag, .camera-card {
-    transition: translate var(--motion-normal) var(--ease-hover),
-        rotate var(--motion-normal) var(--ease-hover),
-        box-shadow var(--motion-normal) var(--ease-hover),
-        background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
+.social-card, .social-card .social-icon, .tech-item, .sobre-tags > span, .tag, .camera-card,
+.academic-coursework li, .gallery-nav, .gallery-dot,
+.section-sobre .btn, .section-contato .btn, .section-projetos .project-buttons .btn,
+.fullscreen-hero .hero-actions .btn {
+    transition: var(--motion-physical-transition);
 }
+/* Keep hit areas and text layout stable; the old arrow changed padding on hover. */
+.btn { --button-padding-x: var(--spacing-lg); }
+.btn-large { --button-padding-x: var(--spacing-xl); }
+.fullscreen-hero .hero-actions .btn { --button-padding-x: 1rem; }
+body .btn, body .btn:hover { padding-inline: var(--button-padding-x); }
+.btn:has(.magnetic-content)::before, .section-projetos .project-buttons .btn::before { content: none; }
 .btn::before { transition-duration: var(--motion-normal); }
 .magnetic-content { display: inline-flex; justify-content: center; align-items: center; gap: .4em; translate: var(--magnet-x, 0px) var(--magnet-y, 0px); transition: translate var(--motion-medium) var(--ease-reveal); }
+[data-magnetic].is-magnetized .magnetic-content { transition-duration: var(--motion-instant); }
 .section-projetos .project-button-arrow { opacity: 1; transform: none; transition: translate var(--motion-normal) var(--ease-reveal); }
 .section-projetos .project-buttons .btn:hover { padding-right: var(--spacing-lg); }
 .section-projetos .project-buttons .btn:hover .project-button-arrow { translate: 3px -3px; }
@@ -168,13 +180,33 @@ body.portfolio-ready .section-projetos .project-card.is-exiting { opacity: 1; vi
 .gallery-dot { padding: 0; cursor: pointer; position: relative; }
 .gallery-dot::after { content: ''; position: absolute; inset: -9px; }
 .project-info-icon { cursor: help; }
+.section-projetos .project-info-icon { transition: var(--motion-physical-transition); }
+.section-projetos .project-info-icon:hover { transform: none; scale: 1.06; }
 .project-info-tooltip { pointer-events: none; translate: 0 6px; transition: opacity var(--motion-fast), translate var(--motion-normal) var(--ease-reveal); }
 .project-info-icon:hover .project-info-tooltip, .project-info-icon:focus .project-info-tooltip { opacity: 1; visibility: visible; translate: 0 0; }
 .lightbox { transition: none; }
 .lightbox-close { transition: rotate var(--motion-normal) var(--ease-hover), translate var(--motion-fast); }
 .lightbox-close:hover { transform: none; rotate: 8deg; }
-.photo-decor { transition-duration: var(--motion-medium); transition-timing-function: var(--ease-bounce); }
-.section-sobre .sobre-image, .section-sobre .sobre-image img { transition-duration: var(--motion-medium); transition-timing-function: var(--ease-reveal); }
+/* The portrait and its stickers have independent layers, with explicit returns.
+   The entrance mask belongs to the bitmap, never the shared hover area. */
+.section-sobre .sobre-image-wrapper { overflow: visible; }
+.section-sobre .sobre-image-decoration { z-index: 3; }
+.section-sobre .sobre-image { transition: transform var(--motion-medium) var(--ease-reveal), box-shadow var(--motion-medium) var(--ease-reveal); }
+.section-sobre .sobre-image img { transition: transform var(--motion-slow) var(--ease-reveal), filter var(--motion-medium) var(--ease-reveal); }
+.section-sobre .photo-decor {
+    transition: transform var(--motion-medium) var(--ease-reveal), opacity 180ms ease-out;
+    transition-delay: 0s;
+}
+.section-sobre .sobre-image-wrapper:is(:hover, :active) .photo-decor {
+    transition-duration: var(--motion-slow), var(--motion-normal);
+    transition-timing-function: var(--ease-bounce), ease-out;
+    transition-delay: calc(var(--decor-delay) * .5);
+}
+.section-sobre .sobre-image-wrapper:is(:hover, :active) .photo-decor-full { opacity: 1; transform: translate(-8%, -145%) scale(1) rotate(-8deg); }
+.section-sobre .sobre-image-wrapper:is(:hover, :active) .photo-decor-code { opacity: 1; transform: translate(135%, -20%) scale(1) rotate(16deg); }
+.section-sobre .sobre-image-wrapper:is(:hover, :active) .photo-decor-security { opacity: 1; transform: translate(-25%, 230%) scale(1) rotate(7deg); }
+.section-sobre .sobre-image-wrapper:is(:hover, :active) .photo-decor-api { opacity: 1; transform: translate(8%, 175%) scale(1) rotate(-10deg); }
+.theme-toggle .theme-icon { transition: transform var(--motion-normal) var(--ease-reveal), opacity var(--motion-fast); }
 @media (min-width: 901px) {
     body.portfolio-ready .section-projetos .project-card.has-gallery .project-gallery-carousel {
         display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; align-self: stretch;
@@ -198,6 +230,8 @@ body.portfolio-ready .section-projetos .project-card.is-exiting { opacity: 1; vi
     .nav-link:hover .rolling-clone, .footer-meta a:hover .rolling-clone { transform: translateY(0); }
     .btn:hover, .fullscreen-hero .hero-actions .btn:hover { translate: -2px -2px; transform: none; }
     .theme-toggle:hover, .menu-toggle:hover { transform: none; translate: -2px -2px; }
+    .section-projetos .project-nav:hover { transform: none; translate: -2px -2px; }
+    .section-projetos .project-indicator:hover { transform: none; translate: -2px -2px; }
     .section-tecnologias .tech-stack { transition: translate var(--motion-medium) var(--ease-reveal), box-shadow var(--motion-medium) var(--ease-reveal); }
     .section-tecnologias .tech-stack:hover { transform: none; translate: -3px -3px; }
     .section-projetos .project-card.active:hover { translate: -4px -4px; box-shadow: 14px 14px 0 var(--section-accent-alt); transform: none; }
@@ -212,7 +246,23 @@ body.portfolio-ready .section-projetos .project-card.is-exiting { opacity: 1; vi
     .section-contato .social-card:hover::after { translate: 3px -3px; }
     .sobre-tags > span:hover, .academic-coursework li:hover { rotate: -2deg; translate: 0 -2px; }
     .camera-card:hover { translate: -3px -3px; box-shadow: 10px 10px 0 #111; }
+    .gallery-nav:hover { translate: -2px -2px; }
+    .gallery-dot:hover { scale: 1.15; }
 }
+/* Legacy selectors still use transform. Resolve their geometry in this layer
+   instead of letting that unanimated property snap beside a translate tween. */
+.section-projetos .project-indicator, .section-projetos .project-indicator.active { transform: none; }
+.section-projetos .project-indicator.active, .section-projetos .project-indicator.active:hover { translate: 0 -3px; }
+.gallery-nav, .gallery-nav:hover, .gallery-nav:active { transform: translateY(-50%); }
+/* Press is deliberately after hover so it wins while both states match. */
+body .btn:active, .fullscreen-hero .hero-actions .btn:active,
+body .theme-toggle:active, body .menu-toggle:active,
+.section-projetos .project-nav:active, .section-projetos .project-indicator:active, .section-projetos .project-indicator.active:active,
+.section-contato .social-card:active, .gallery-nav:active {
+    translate: 3px 3px; transition-duration: var(--motion-instant);
+}
+.gallery-dot:active { scale: .9; }
+.lightbox-close:active { transform: none; rotate: 3deg; translate: 2px 2px; }
 
 /* Without application JS every project is readable, in the same visual system. */
 body:not(.portfolio-ready) .section-projetos .projetos-carousel { height: auto; display: grid; gap: 2rem; }
@@ -231,10 +281,10 @@ body:not(.portfolio-ready) .sobre-image { opacity: 1; visibility: visible; trans
     .magnetic-content { translate: 0 0; }
 }
 @media (max-width: 768px) {
-    .section-projetos .project-indicators { display: flex; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--section-line) transparent; padding-bottom: 6px; margin-bottom: -6px; scroll-snap-type: x proximity; }
+    .section-projetos .project-indicators { display: flex; justify-content: flex-start; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--section-line) transparent; padding: 4px 3px 6px; margin-block: -4px -6px; scroll-snap-type: x proximity; }
     .section-projetos .project-indicator { flex: 0 0 40px; min-width: 40px; scroll-snap-align: center; }
-    .header .nav { transition: max-height var(--motion-medium) var(--ease-reveal), padding var(--motion-normal), margin var(--motion-normal); visibility: hidden; }
-    .header .nav.active { visibility: visible; }
+    .header .nav { transition: max-height var(--motion-medium) var(--ease-reveal), padding var(--motion-normal), margin var(--motion-normal), visibility 0s var(--motion-medium); visibility: hidden; }
+    .header .nav.active { visibility: visible; transition-delay: 0s; }
     .nav .nav-link { opacity: 0; translate: 0 -6px; }
     .nav.active .nav-link { opacity: 1; translate: 0 0; transition: opacity var(--motion-normal), translate var(--motion-normal) var(--ease-reveal); }
     .nav.active .nav-link:nth-child(2) { transition-delay: 25ms; }
@@ -245,6 +295,8 @@ body:not(.portfolio-ready) .sobre-image { opacity: 1; visibility: visible; trans
     body:not(.portfolio-ready) .header .nav { max-height: none; visibility: visible; }
     body:not(.portfolio-ready) .nav .nav-link { opacity: 1; translate: none; }
     .section-projetos .project-buttons .btn:hover { padding-right: .45rem; }
+    .section-projetos .project-buttons .btn { --button-padding-x: .45rem; }
+    .section-sobre .sobre-image-wrapper:is(:hover, :active) .photo-decor-code { transform: translate(90%, -20%) scale(1) rotate(16deg); }
     .camera-world { padding-bottom: 4rem; }
 }
 

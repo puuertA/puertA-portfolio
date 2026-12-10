@@ -34,11 +34,13 @@ A navegação original é por âncoras. Por isso a cortina liga as seções exis
 ## Validação realizada
 
 - Referências exploradas no navegador: [início](https://www.abnerjs.dev), [projetos](https://www.abnerjs.dev/projects), [contato](https://www.abnerjs.dev/contact) e [GitHub](https://github.com/abnerjs). Princípios observados: revelações por máscara, entradas sobrepostas, composição hierárquica e controles rápidos. A aparência da referência não foi reproduzida.
-- 24 verificações de navegador aprovadas em desktop (1440×900) e mobile (390×844), incluindo cobertura da cortina no frame da troca, todas as seções, voltar/avançar, navegação rápida, projetos consecutivos, galeria, isolamento/foco do lightbox, teclado e estados do formulário.
+- 26 verificações de navegador aprovadas em desktop e mobile (390×844), incluindo transições dos pequenos controles, cobertura da cortina no frame da troca, todas as seções, voltar/avançar, navegação rápida, projetos consecutivos, galeria, isolamento/foco do lightbox, teclado e estados do formulário.
 - Inspeções adicionais em 1280×800, 768×1024 e 320×568, temas claro/escuro, hover, scroll, entrada direta por âncora e frames intermediários. Nenhum erro não tratado ou overflow horizontal nas verificações.
 - Movimento reduzido foi verificado com uma preferência controlada no navegador, incluindo mudança em tempo de execução. O fallback sem JavaScript foi renderizado em um iframe real sem scripts. Não equivale a testes em dispositivos físicos ou Safari/iOS.
 - Uma carga nova local em 1280×800 registrou CLS 0 e LCP de aproximadamente 1,4 s. Uma amostra de 1,1 s durante a cortina teve 178 intervalos de frame, mediana de 6,1 ms e nenhum intervalo acima de 50 ms. São observações locais, sem throttling; não substituem medições de campo, Lighthouse ou validação em hardware de 60/120 Hz.
 - `npm run build`, `npm run lint`, `npm test` (4 testes) e `git diff --check` aprovados. O projeto não usa TypeScript, portanto não há typecheck aplicável.
+
+Na revisão das microinterações, foram eliminadas regras antigas de `transition: none` nos CTAs e movimentos de `transform` sem transição nos controles. Hover e clique mantêm a largura dos botões. A máscara da foto atua somente na imagem, preservando adesivos e sombras; os adesivos retornam sem atraso e permanecem dentro da largura da tela. O menu mobile conclui sua animação de saída com os links já inativos.
 
 O roteiro reproduzível está em `tests/browser-checks.js`. Com o site aberto no navegador de teste, execute:
 

@@ -13,6 +13,17 @@
     const originalFetch = window.fetch;
     const originalMatchMedia = window.matchMedia;
     try {
+        if (!document.body.classList.contains('motion-reduced')) {
+            const controls = ['.hero-actions .btn', '.sobre-card-footer .btn', '.academic-coursework li', '.project-nav', '.gallery-nav'];
+            check('small interactions keep an enabled movement transition', controls.every(selector => {
+                const style = getComputedStyle($(selector));
+                const properties = style.transitionProperty.split(',').map(value => value.trim());
+                const durations = style.transitionDuration.split(',').map(parseFloat);
+                const movement = properties.indexOf('translate');
+                return movement >= 0 && durations[movement % durations.length] > 0;
+            }));
+            check('selected project control does not retain an unanimated transform', getComputedStyle($('.project-indicator.active')).transform === 'none');
+        }
         for (const id of ['sobre', 'projetos', 'tecnologias', 'contato']) {
             $(`.nav-link[href="#${id}"]`).click();
             if (id === 'sobre' && window.gsap && !document.body.classList.contains('motion-reduced')) {

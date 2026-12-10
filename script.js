@@ -19,6 +19,8 @@ document.addEventListener('portfolio:motionchange', event => {
 
 function setMenu(open, restoreFocus = false) {
     $('#nav').classList.toggle('active', open);
+    // Closing can finish visually while its links stop accepting interaction.
+    $('#nav').inert = !open && matchMedia('(max-width: 768px)').matches;
     $('#menuToggle').setAttribute('aria-expanded', String(open));
     $('#menuToggle').setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
     if (restoreFocus) $('#menuToggle').focus();

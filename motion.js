@@ -101,7 +101,9 @@
         const groups = [
             ['.section-index, .section-note, .sobre-eyebrow, .academic-label, .academic-semester', 'sticker'],
             ['.sobre-content, .sobre-academic, .contato-form-container, .contato-social-container, .tech-stack, .projetos-carousel-wrapper', 'panel'],
-            ['.sobre-image-wrapper', 'image'],
+            // Only the bitmap is masked. Clipping the wrapper cuts off stickers
+            // and their shadows if hover starts before the entrance finishes.
+            ['.sobre-image img', 'image'],
             ['.sobre-text p, .form-group, .social-card', 'copy'],
             ['.tech-item, .sobre-tags > span, .academic-coursework li', 'sticker'],
             ['.camera-topbar, .footer-grid', 'rule'],
@@ -163,7 +165,10 @@
         }
     }
     function clearMagnet() {
-        if (magnetic) { magnetic.style.removeProperty('--magnet-x'); magnetic.style.removeProperty('--magnet-y'); }
+        if (magnetic) {
+            magnetic.classList.remove('is-magnetized');
+            magnetic.style.removeProperty('--magnet-x'); magnetic.style.removeProperty('--magnet-y');
+        }
         magnetic = null;
     }
     function hideCursor() { pointerVisible = false; cursor?.classList.remove('is-visible'); clearMagnet(); }
@@ -181,7 +186,10 @@
             const button = event.target.closest('[data-magnetic]');
             if (button !== magnetic) {
                 clearMagnet(); magnetic = button;
-                if (magnetic) magneticRect = magnetic.getBoundingClientRect();
+                if (magnetic) {
+                    magneticRect = magnetic.getBoundingClientRect();
+                    magnetic.classList.add('is-magnetized');
+                }
             }
             if (magnetic) {
                 magnetic.style.setProperty('--magnet-x', `${Math.max(-5, Math.min(5, (event.clientX - magneticRect.left - magneticRect.width / 2) * 0.09))}px`);
