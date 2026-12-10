@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script>document.documentElement.classList.add('site-booting', 'loading-motion-pending');</script>
+    <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion-allowed');</script>
     <title>Lucas - Desenvolvedor Full Stack</title>
     <meta name="description"
         content="Portfólio de Lucas Cano (@puertA): desenvolvimento full stack, segurança, interfaces e automação.">
@@ -26,7 +26,8 @@
     <link rel="apple-touch-icon" sizes="180x180" href="resources/favicons/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="resources/favicons/android-chrome-192x192.png">
     <link rel="icon" type="image/png" sizes="512x512" href="resources/favicons/android-chrome-512x512.png">
-    <link rel="stylesheet" href="styles.css?v=35">
+    <link rel="stylesheet" href="styles.css?v=36">
+    <link rel="stylesheet" href="motion.css?v=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
@@ -37,34 +38,10 @@
 </head>
 
 <body>
-    <!-- Loading Screen -->
-    <div id="loadingScreen" class="loading-screen">
-        <div class="loading-content">
-            <span class="loading-decor loading-decor-square" aria-hidden="true"></span>
-            <span class="loading-decor loading-decor-circle" aria-hidden="true"></span>
-            <div class="loading-logo">
-                <img src="resources/logopuerta.png" alt="Logo" class="loading-logo-img">
-            </div>
-            <div class="loading-text">
-                <span class="loading-eyebrow">Portfolio / Full Stack</span>
-                <h2 class="loading-title"><span
-                        style="color: #FF00FF; font-weight: 900; font-style: italic; text-transform: none;">puertA</span>
-                </h2>
-                <p class="loading-subtitle">Preparando interface</p>
-            </div>
-            <div class="loading-bar-container">
-                <div class="loading-bar"></div>
-            </div>
-            <div class="loading-spinner">
-                <div class="spinner-dot">UI</div>
-                <div class="spinner-dot">Dev</div>
-                <div class="spinner-dot">Security</div>
-            </div>
-        </div>
-    </div>
-
+    <script>try { const t = localStorage.getItem('theme'); document.body.classList.toggle('dark-mode', t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches); } catch { document.body.classList.toggle('dark-mode', matchMedia('(prefers-color-scheme: dark)').matches); }</script>
+    <a href="#inicio" class="skip-link" data-skip-motion>Pular para o conteúdo</a>
     <!-- Elementos Decorativos de Fundo -->
-    <div class="neo-decorations">
+    <div class="neo-decorations" aria-hidden="true">
         <div class="neo-star" style="top: 20%; left: 85%;"></div>
         <div class="neo-circle" style="top: 60%; left: 5%;"></div>
         <div class="neo-square" style="top: 80%; right: 10%;"></div>
@@ -83,12 +60,12 @@
                     </div>
                     <p class="header-subtitle">Desenvolvedor Full Stack</p>
                 </a>
-                <nav class="nav" id="nav">
+                <nav class="nav" id="nav" aria-label="Navegação principal">
                     <a href="#sobre" class="nav-link">Sobre</a>
                     <a href="#projetos" class="nav-link">Projetos</a>
                     <a href="#tecnologias" class="nav-link">Tecnologias</a>
                     <a href="#contato" class="nav-link">Contato</a>
-                    <a href="https://github.com/puuertA" target="_blank" class="nav-link nav-link-highlight">GitHub</a>
+                    <a href="https://github.com/puuertA" target="_blank" rel="noopener noreferrer" class="nav-link nav-link-highlight">GitHub</a>
                 </nav>
                 <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema">
                     <span class="theme-icon sun" aria-hidden="true">☼</span>
@@ -103,10 +80,11 @@
         </div>
     </header>
 
+    <main id="conteudo">
     <!-- Hero fullscreen. Vídeo: Airraft / Pexels (ID 10130349), uso gratuito. -->
     <section class="section section-welcome section-hero fullscreen-hero" id="inicio"
         data-inspira-component="hero-reveal">
-        <video class="hero-video" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true" tabindex="-1">
+        <video class="hero-video" autoplay muted loop playsinline webkit-playsinline preload="metadata" aria-hidden="true" tabindex="-1">
             <source src="resources/hero-code.mp4?v=1" type="video/mp4">
         </video>
         <div class="hero-video-wash" aria-hidden="true">
@@ -116,12 +94,6 @@
         <div class="hero-frame" aria-hidden="true"></div>
 
         <div class="container hero-stage">
-            <div class="hero-prelude" aria-hidden="true">
-                <span class="hero-prelude-index">01 / PORTFÓLIO</span>
-                <span class="hero-tension-track"><span class="hero-tension-bar"></span></span>
-                <span class="hero-prelude-status">CARREGANDO</span>
-            </div>
-
             <div class="hero-meta">
                 <span>Lucas Cano Puerta — Full Stack Developer</span>
                 <span>Web / APIs / Segurança</span>
@@ -317,19 +289,82 @@
             <header class="section-masthead">
                 <span class="section-index">04 / PROJETOS</span>
                 <h2 class="section-title">Trabalhos</h2>
-                <span class="section-note">SELEÇÃO / 06</span>
+                <span class="section-note">SELEÇÃO / 08</span>
             </header>
 
+            <p id="projectAnnouncement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
             <div class="projetos-carousel-wrapper">
                 <button class="project-nav project-prev" onclick="changeProject(-1)"
                     aria-label="Projeto anterior">‹</button>
-                <div class="projetos-carousel" id="projectsCarousel">
-                    <!-- Projetos serão carregados dinamicamente aqui -->
+                <div class="projetos-carousel" id="projectsCarousel" role="region" aria-roledescription="carrossel" aria-label="Projetos selecionados" tabindex="0">
+                    <!-- projects:start -->
+<article class="project-card active " data-project-index="01" aria-labelledby="project-basiliskscan">
+
+      <div class="project-header"><div class="project-header-left"><span class="project-count">01 / 08</span><h3 class="project-title" id="project-basiliskscan">BasiliskScan</h3><div class="project-tags"><span class="tag tag-python"><span class="tag-label">Python</span></span><span class="tag tag-security"><span class="tag-label">Cybersecurity</span></span><span class="tag tag-sca"><span class="tag-label">SCA</span></span><span class="tag tag-cli"><span class="tag-label">CLI</span></span><span class="tag tag-owasp"><span class="tag-label">OWASP</span></span><span class="tag tag-nvd"><span class="tag-label">NVD</span></span><span class="tag tag-osv"><span class="tag-label">OSV</span></span></div></div>
+      <span class="project-status-badge finished">✓ Finalizado</span></div>
+      <div class="project-content" data-lenis-prevent><div class="project-copy"><p class="project-description">BasiliskScan é uma ferramenta CLI desenvolvida como projeto de TCC para identificar componentes vulneráveis e desatualizados em projetos de software. A aplicação analisa dependências de ecossistemas como Node.js, Ionic/TypeScript, Java e PHP, correlacionando-as com fontes como NVD, OSV e Sonatype Guide. Também oferece análise offline e geração de relatórios HTML para facilitar a identificação e correção de vulnerabilidades.</p><span class="project-number-display" aria-hidden="true">01</span></div></div>
+      <div class="project-buttons"><a href="https://github.com/puuertA/BasiliskScan" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" ><span class="project-button-label">Ver Repositório</span><span class="project-button-arrow" aria-hidden="true">→</span></a></div></article>
+<article class="project-card  has-gallery" data-project-index="02" aria-labelledby="project-sgn">
+      <div class="project-info-icon" tabindex="0" role="note" aria-label="Informação sobre o projeto" aria-describedby="info-sgn"><span aria-hidden="true">i</span><div class="project-info-tooltip" role="tooltip" id="info-sgn">Projeto desenvolvido para a faculdade. O repositório é privado por conter informações sensíveis.</div></div>
+      <div class="project-header"><div class="project-header-left"><span class="project-count">02 / 08</span><h3 class="project-title" id="project-sgn">SGN</h3><div class="project-tags"><span class="tag tag-react"><span class="tag-label">React</span></span><span class="tag tag-node"><span class="tag-label">Node.js</span></span><span class="tag tag-mysql"><span class="tag-label">MySQL</span></span></div></div>
+      <span class="project-status-badge finished">✓ Finalizado</span></div>
+      <div class="project-content" data-lenis-prevent><div class="project-copy"><p class="project-description">Sistema de gerenciamento completo com dashboard interativo, autenticação e controle de permissões. Projeto desenvolvido para a faculdade na Fábrica de Software Acadêmica.</p><span class="project-number-display" aria-hidden="true">02</span></div><div class="project-gallery-carousel">
+      <button class="gallery-nav gallery-prev" onclick="changeSlide(-1, this)" aria-label="Imagem anterior">‹</button>
+      <div class="gallery-slides"><div class="gallery-item active"><button type="button" class="gallery-open" data-cursor="VER" aria-label="Ampliar SGN Dashboard"><img src="resources/sgn-screenshot-1.png" alt="SGN Dashboard" class="gallery-image" loading="lazy" decoding="async" width="1280" height="720"></button></div><div class="gallery-item "><button type="button" class="gallery-open" data-cursor="VER" aria-label="Ampliar SGN Login"><img src="resources/sgn-screenshot-2.png" alt="SGN Login" class="gallery-image" loading="lazy" decoding="async" width="1280" height="720"></button></div><div class="gallery-item "><button type="button" class="gallery-open" data-cursor="VER" aria-label="Ampliar SGN Features"><img src="resources/sgn-screenshot-3.png" alt="SGN Features" class="gallery-image" loading="lazy" decoding="async" width="1280" height="720"></button></div></div>
+      <button class="gallery-nav gallery-next" onclick="changeSlide(1, this)" aria-label="Próxima imagem">›</button>
+      <div class="gallery-dots"><button type="button" class="gallery-dot active" onclick="setSlide(0, this)" aria-label="Imagem 1" aria-pressed="true"></button><button type="button" class="gallery-dot " onclick="setSlide(1, this)" aria-label="Imagem 2" aria-pressed="false"></button><button type="button" class="gallery-dot " onclick="setSlide(2, this)" aria-label="Imagem 3" aria-pressed="false"></button></div></div></div>
+      <div class="project-buttons"></div></article>
+<article class="project-card  " data-project-index="03" aria-labelledby="project-tibia-premium-farm-calculator">
+
+      <div class="project-header"><div class="project-header-left"><span class="project-count">03 / 08</span><h3 class="project-title" id="project-tibia-premium-farm-calculator">Tibia Premium Farm Calculator</h3><div class="project-tags"><span class="tag tag-react"><span class="tag-label">React</span></span><span class="tag tag-typescript"><span class="tag-label">TypeScript</span></span><span class="tag tag-nodejs"><span class="tag-label">Node.js</span></span><span class="tag tag-express"><span class="tag-label">Express</span></span><span class="tag tag-prisma"><span class="tag-label">Prisma</span></span><span class="tag tag-sqlite"><span class="tag-label">SQLite</span></span><span class="tag tag-jwt"><span class="tag-label">JWT</span></span><span class="tag tag-api"><span class="tag-label">REST API</span></span><span class="tag tag-fullstack"><span class="tag-label">Full Stack</span></span></div></div>
+      <span class="project-status-badge finished">✓ Finalizado</span></div>
+      <div class="project-content" data-lenis-prevent><div class="project-copy"><p class="project-description">Aplicação full stack para ajudar jogadores de Tibia a calcular e acompanhar o progresso necessário para adquirir Premium Time utilizando recursos obtidos dentro do jogo. Possui autenticação, histórico de registros, dashboard com gráficos e gerenciamento de dados, utilizando React, Node.js, Express, Prisma e SQLite.</p><span class="project-number-display" aria-hidden="true">03</span></div></div>
+      <div class="project-buttons"><a href="https://github.com/puuertA/tibia-premium-farm-calculator" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" ><span class="project-button-label">Ver Repositório</span><span class="project-button-arrow" aria-hidden="true">→</span></a><a href="https://tibia-premiumfarm-calculator.netlify.app" target="_blank" rel="noopener noreferrer" class="btn btn-outline" ><span class="project-button-label">Live Demo</span><span class="project-button-arrow" aria-hidden="true">→</span></a></div></article>
+<article class="project-card  " data-project-index="04" aria-labelledby="project-puertas-tibia-map-visualizer">
+
+      <div class="project-header"><div class="project-header-left"><span class="project-count">04 / 08</span><h3 class="project-title" id="project-puertas-tibia-map-visualizer">Tibia Map Visualizer</h3><div class="project-tags"><span class="tag tag-react"><span class="tag-label">React</span></span><span class="tag tag-typescript"><span class="tag-label">TypeScript</span></span><span class="tag tag-nodejs"><span class="tag-label">Node.js</span></span><span class="tag tag-express"><span class="tag-label">Express</span></span><span class="tag tag-leaflet"><span class="tag-label">Leaflet</span></span><span class="tag tag-fabric"><span class="tag-label">Fabric.js</span></span><span class="tag tag-sharp"><span class="tag-label">Sharp</span></span><span class="tag tag-api"><span class="tag-label">REST API</span></span></div></div>
+      <span class="project-status-badge finished">✓ Finalizado</span></div>
+      <div class="project-content" data-lenis-prevent><div class="project-copy"><p class="project-description">Aplicação web para visualizar, explorar e manipular mapas do Tibia a partir de arquivos locais do jogo. O projeto utiliza React e Leaflet para navegação pelo mapa, além de processamento de imagens, geração de tiles e exportação de conteúdo por meio de um backend em Node.js e Express.</p><span class="project-number-display" aria-hidden="true">04</span></div></div>
+      <div class="project-buttons"><a href="https://github.com/puuertA/puertas-tibia-map-visualizer" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" ><span class="project-button-label">Ver Repositório</span><span class="project-button-arrow" aria-hidden="true">→</span></a><a href="https://puertas-tibia-map-visualizer.netlify.app" target="_blank" rel="noopener noreferrer" class="btn btn-outline" ><span class="project-button-label">Live Demo</span><span class="project-button-arrow" aria-hidden="true">→</span></a></div></article>
+<article class="project-card  " data-project-index="05" aria-labelledby="project-anomtalk">
+
+      <div class="project-header"><div class="project-header-left"><span class="project-count">05 / 08</span><h3 class="project-title" id="project-anomtalk">AnomTalk</h3><div class="project-tags"><span class="tag tag-react"><span class="tag-label">Next.js</span></span><span class="tag tag-typescript"><span class="tag-label">TypeScript</span></span><span class="tag tag-node"><span class="tag-label">Socket.io</span></span></div></div>
+      <span class="project-status-badge finished">✓ Finalizado</span></div>
+      <div class="project-content" data-lenis-prevent><div class="project-copy"><p class="project-description">Plataforma de chat anônimo em tempo real com salas temporárias. Sem cadastros, login ou dados pessoais - apenas entre e comece a conversar! Mensagens instantâneas via WebSocket.</p><span class="project-number-display" aria-hidden="true">05</span></div></div>
+      <div class="project-buttons"><a href="https://github.com/puuertA/anomtalk" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" ><span class="project-button-label">Ver Repositório</span><span class="project-button-arrow" aria-hidden="true">→</span></a><a href="https://anomtalk.netlify.app/" target="_blank" rel="noopener noreferrer" class="btn btn-outline" ><span class="project-button-label">Live Demo</span><span class="project-button-arrow" aria-hidden="true">→</span></a></div></article>
+<article class="project-card  " data-project-index="06" aria-labelledby="project-hormatech">
+
+      <div class="project-header"><div class="project-header-left"><span class="project-count">06 / 08</span><h3 class="project-title" id="project-hormatech">HormaTech</h3><div class="project-tags"><span class="tag tag-html"><span class="tag-label">HTML</span></span><span class="tag tag-css"><span class="tag-label">CSS</span></span><span class="tag tag-js"><span class="tag-label">JavaScript</span></span></div></div>
+      <span class="project-status-badge finished">✓ Finalizado</span></div>
+      <div class="project-content" data-lenis-prevent><div class="project-copy"><p class="project-description">Sistema web interativo desenvolvido para auxiliar estudos de medicina veterinária. Implementa gráficos dinâmicos e filtros avançados usando HTML, CSS e JavaScript puro.</p><span class="project-number-display" aria-hidden="true">06</span></div></div>
+      <div class="project-buttons"><a href="https://hormatech.netlify.app" target="_blank" rel="noopener noreferrer" class="btn btn-outline" ><span class="project-button-label">Live Demo</span><span class="project-button-arrow" aria-hidden="true">→</span></a></div></article>
+<article class="project-card  " data-project-index="07" aria-labelledby="project-editor-texto">
+
+      <div class="project-header"><div class="project-header-left"><span class="project-count">07 / 08</span><h3 class="project-title" id="project-editor-texto">Editor de Texto</h3><div class="project-tags"><span class="tag tag-c"><span class="tag-label">C</span></span><span class="tag tag-cli"><span class="tag-label">CLI</span></span></div></div>
+      <span class="project-status-badge finished">✓ Finalizado</span></div>
+      <div class="project-content" data-lenis-prevent><div class="project-copy"><p class="project-description">Editor de texto básico desenvolvido em linguagem C pura. Projeto acadêmico da disciplina de Estrutura de Dados II com implementação de estruturas fundamentais.</p><span class="project-number-display" aria-hidden="true">07</span></div></div>
+      <div class="project-buttons"><a href="https://github.com/puuertA/editor-de-texto" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" ><span class="project-button-label">Ver Repositório</span><span class="project-button-arrow" aria-hidden="true">→</span></a></div></article>
+<article class="project-card  " data-project-index="08" aria-labelledby="project-portfolio">
+
+      <div class="project-header"><div class="project-header-left"><span class="project-count">08 / 08</span><h3 class="project-title" id="project-portfolio">Portfolio Website</h3><div class="project-tags"><span class="tag tag-html"><span class="tag-label">HTML</span></span><span class="tag tag-css"><span class="tag-label">CSS</span></span><span class="tag tag-js"><span class="tag-label">JavaScript</span></span></div></div>
+      <span class="project-status-badge in-development">⚙ Em Desenvolvimento</span></div>
+      <div class="project-content" data-lenis-prevent><div class="project-copy"><p class="project-description">Site pessoal desenvolvido com design neobrutalista moderno, responsivo e otimizado para performance.</p><span class="project-number-display" aria-hidden="true">08</span></div></div>
+      <div class="project-buttons"><a href="#"  class="btn btn-secondary" aria-disabled="true"><span class="project-button-label">Ver Repositório</span><span class="project-button-arrow" aria-hidden="true">→</span></a><a href="#"  class="btn btn-outline" aria-disabled="true"><span class="project-button-label">Live Demo</span><span class="project-button-arrow" aria-hidden="true">→</span></a></div></article>
+<!-- projects:end -->
                 </div>
                 <button class="project-nav project-next" onclick="changeProject(1)"
                     aria-label="Próximo projeto">›</button>
-                <div class="project-indicators" id="projectIndicators">
-                    <!-- Indicadores serão gerados dinamicamente -->
+                <div class="project-indicators" id="projectIndicators" style="--project-count: 8" role="group" aria-label="Escolher projeto">
+                    <!-- indicators:start -->
+<button type="button" class="project-indicator active" onclick="setProject(0)" aria-label="Abrir projeto BasiliskScan" aria-pressed="true">01</button>
+<button type="button" class="project-indicator " onclick="setProject(1)" aria-label="Abrir projeto SGN" aria-pressed="false">02</button>
+<button type="button" class="project-indicator " onclick="setProject(2)" aria-label="Abrir projeto Tibia Premium Farm Calculator" aria-pressed="false">03</button>
+<button type="button" class="project-indicator " onclick="setProject(3)" aria-label="Abrir projeto Tibia Map Visualizer" aria-pressed="false">04</button>
+<button type="button" class="project-indicator " onclick="setProject(4)" aria-label="Abrir projeto AnomTalk" aria-pressed="false">05</button>
+<button type="button" class="project-indicator " onclick="setProject(5)" aria-label="Abrir projeto HormaTech" aria-pressed="false">06</button>
+<button type="button" class="project-indicator " onclick="setProject(6)" aria-label="Abrir projeto Editor de Texto" aria-pressed="false">07</button>
+<button type="button" class="project-indicator " onclick="setProject(7)" aria-label="Abrir projeto Portfolio Website" aria-pressed="false">08</button>
+<!-- indicators:end -->
                 </div>
             </div>
         </div>
@@ -345,7 +380,13 @@
             </header>
 
             <div id="techStacksContainer">
-                <!-- Tech stacks serão carregados dinamicamente aqui -->
+                <!-- technologies:start -->
+<div class="tech-stack"><div class="tech-stack-header"><span class="tech-stack-index">01</span><h3 class="tech-stack-title">Front-end</h3></div><div class="tech-list"><div class="tech-item" title="HTML5 - 95/100" data-tech-name="HTML5"><span class="tech-icon"><i class="devicon-html5-plain colored" aria-hidden="true"></i></span><span class="tech-name">HTML5</span><span class="tech-level">95/100</span></div><div class="tech-item" title="CSS3 - 90/100" data-tech-name="CSS3"><span class="tech-icon"><i class="devicon-css3-plain colored" aria-hidden="true"></i></span><span class="tech-name">CSS3</span><span class="tech-level">90/100</span></div><div class="tech-item" title="JavaScript - 90/100" data-tech-name="JavaScript"><span class="tech-icon"><i class="devicon-javascript-plain colored" aria-hidden="true"></i></span><span class="tech-name">JavaScript</span><span class="tech-level">90/100</span></div><div class="tech-item" title="TypeScript - 80/100" data-tech-name="TypeScript"><span class="tech-icon"><i class="devicon-typescript-plain colored" aria-hidden="true"></i></span><span class="tech-name">TypeScript</span><span class="tech-level">80/100</span></div><div class="tech-item" title="React - 70/100" data-tech-name="React"><span class="tech-icon"><i class="devicon-react-original colored" aria-hidden="true"></i></span><span class="tech-name">React</span><span class="tech-level">70/100</span></div><div class="tech-item" title="Angular - 65/100" data-tech-name="Angular"><span class="tech-icon"><i class="devicon-angularjs-plain colored" aria-hidden="true"></i></span><span class="tech-name">Angular</span><span class="tech-level">65/100</span></div><div class="tech-item" title="Bootstrap - 85/100" data-tech-name="Bootstrap"><span class="tech-icon"><i class="devicon-bootstrap-plain colored" aria-hidden="true"></i></span><span class="tech-name">Bootstrap</span><span class="tech-level">85/100</span></div></div></div>
+<div class="tech-stack"><div class="tech-stack-header"><span class="tech-stack-index">02</span><h3 class="tech-stack-title">Back-end</h3></div><div class="tech-list"><div class="tech-item" title="Node.js - 70/100" data-tech-name="Node.js"><span class="tech-icon"><i class="devicon-nodejs-plain colored" aria-hidden="true"></i></span><span class="tech-name">Node.js</span><span class="tech-level">70/100</span></div><div class="tech-item" title="Python - 80/100" data-tech-name="Python"><span class="tech-icon"><i class="devicon-python-plain colored" aria-hidden="true"></i></span><span class="tech-name">Python</span><span class="tech-level">80/100</span></div><div class="tech-item" title="Java - 75/100" data-tech-name="Java"><span class="tech-icon"><i class="devicon-java-plain colored" aria-hidden="true"></i></span><span class="tech-name">Java</span><span class="tech-level">75/100</span></div><div class="tech-item" title="C - 70/100" data-tech-name="C"><span class="tech-icon"><i class="devicon-c-plain colored" aria-hidden="true"></i></span><span class="tech-name">C</span><span class="tech-level">70/100</span></div></div></div>
+<div class="tech-stack"><div class="tech-stack-header"><span class="tech-stack-index">03</span><h3 class="tech-stack-title">Banco de dados</h3></div><div class="tech-list"><div class="tech-item" title="MySQL - 90/100" data-tech-name="MySQL"><span class="tech-icon"><i class="devicon-mysql-plain colored" aria-hidden="true"></i></span><span class="tech-name">MySQL</span><span class="tech-level">90/100</span></div><div class="tech-item" title="PostgreSQL - 85/100" data-tech-name="PostgreSQL"><span class="tech-icon"><i class="devicon-postgresql-plain colored" aria-hidden="true"></i></span><span class="tech-name">PostgreSQL</span><span class="tech-level">85/100</span></div></div></div>
+<div class="tech-stack"><div class="tech-stack-header"><span class="tech-stack-index">04</span><h3 class="tech-stack-title">DevOps + ferramentas</h3></div><div class="tech-list"><div class="tech-item" title="Git - 80/100" data-tech-name="Git"><span class="tech-icon"><i class="devicon-git-plain colored" aria-hidden="true"></i></span><span class="tech-name">Git</span><span class="tech-level">80/100</span></div><div class="tech-item" title="GitHub - 85/100" data-tech-name="GitHub"><span class="tech-icon"><i class="devicon-github-original" aria-hidden="true"></i></span><span class="tech-name">GitHub</span><span class="tech-level">85/100</span></div><div class="tech-item" title="Docker - 30/100" data-tech-name="Docker"><span class="tech-icon"><i class="devicon-docker-plain colored" aria-hidden="true"></i></span><span class="tech-name">Docker</span><span class="tech-level">30/100</span></div><div class="tech-item" title="NPM - 80/100" data-tech-name="NPM"><span class="tech-icon"><i class="devicon-npm-original-wordmark colored" aria-hidden="true"></i></span><span class="tech-name">NPM</span><span class="tech-level">80/100</span></div></div></div>
+<div class="tech-stack"><div class="tech-stack-header"><span class="tech-stack-index">05</span><h3 class="tech-stack-title">Design + documentação</h3></div><div class="tech-list"><div class="tech-item" title="Figma - 75/100" data-tech-name="Figma"><span class="tech-icon"><i class="devicon-figma-plain colored" aria-hidden="true"></i></span><span class="tech-name">Figma</span><span class="tech-level">75/100</span></div><div class="tech-item" title="Photoshop - 60/100" data-tech-name="Photoshop"><span class="tech-icon"><i class="devicon-photoshop-plain colored" aria-hidden="true"></i></span><span class="tech-name">Photoshop</span><span class="tech-level">60/100</span></div><div class="tech-item" title="After Effects - 45/100" data-tech-name="After Effects"><span class="tech-icon"><i class="devicon-aftereffects-plain colored" aria-hidden="true"></i></span><span class="tech-name">After Effects</span><span class="tech-level">45/100</span></div><div class="tech-item" title="Markdown - 95/100" data-tech-name="Markdown"><span class="tech-icon"><i class="devicon-markdown-original" aria-hidden="true"></i></span><span class="tech-name">Markdown</span><span class="tech-level">95/100</span></div><div class="tech-item" title="LaTeX - 70/100" data-tech-name="LaTeX"><span class="tech-icon"><i class="devicon-latex-original" aria-hidden="true"></i></span><span class="tech-name">LaTeX</span><span class="tech-level">70/100</span></div></div></div>
+<!-- technologies:end -->
             </div>
         </div>
     </section>
@@ -371,16 +412,16 @@
                         <input type="hidden" name="_captcha" value="false">
                         <input type="hidden" name="_template" value="table">
                         <input type="hidden" name="_next" value="https://portfolio-lucaspuerta.netlify.app/index.html#contato">
-                        <input type="text" name="_honey" style="display:none">
+                        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
 
                         <div class="form-group">
                             <label for="name">Nome</label>
-                            <input type="text" id="name" name="name" required placeholder="Seu nome" class="form-input">
+                            <input type="text" id="name" name="name" autocomplete="name" required placeholder="Seu nome" class="form-input">
                         </div>
 
                         <div class="form-group">
                             <label for="email">Email</label>
-                            <input type="email" id="email" name="email" required placeholder="seu@email.com"
+                            <input type="email" id="email" name="email" autocomplete="email" required placeholder="seu@email.com"
                                 class="form-input">
                         </div>
 
@@ -399,6 +440,7 @@
                         <button type="submit" class="btn btn-primary btn-large btn-block">
                             Enviar mensagem
                         </button>
+                        <p id="formStatus" class="form-status" role="status" aria-live="polite" aria-atomic="true"></p>
                     </form>
                 </div>
 
@@ -407,7 +449,7 @@
                     <h3 class="contato-subtitle">Outros canais</h3>
 
                     <div class="social-links">
-                        <a href="https://github.com/puuertA/" target="_blank" class="social-card">
+                        <a href="https://github.com/puuertA/" target="_blank" rel="noopener noreferrer" class="social-card">
                             <div class="social-icon">
                                 <i class="fab fa-github"></i>
                             </div>
@@ -417,7 +459,7 @@
                             </div>
                         </a>
 
-                        <a href="https://www.linkedin.com/in/lucas-cano-puerta/" target="_blank" class="social-card">
+                        <a href="https://www.linkedin.com/in/lucas-cano-puerta/" target="_blank" rel="noopener noreferrer" class="social-card">
                             <div class="social-icon">
                                 <i class="fab fa-linkedin"></i>
                             </div>
@@ -429,7 +471,7 @@
                     </div>
 
                     <a href="https://www.linkedin.com/messaging/compose/?recipient=lucas-cano-puerta&subject=Olá%20Lucas!&body=Olá%20Lucas,%20visitei%20seu%20portfólio%20e%20gostaria%20de%20conversar%20sobre%20oportunidades%20de%20colaboração."
-                        target="_blank" class="btn btn-primary btn-large btn-linkedin">
+                        target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-large btn-linkedin">
                         Falar no LinkedIn
                     </a>
                 </div>
@@ -437,6 +479,8 @@
             </div>
         </div>
     </section>
+
+    </main>
 
     <!-- Footer -->
     <footer class="footer">
@@ -454,15 +498,16 @@
     <div id="toastContainer" class="toast-container"></div>
 
     <!-- Lightbox -->
-    <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Prévia do projeto" aria-hidden="true" data-lenis-prevent onclick="closeLightbox()">
         <button class="lightbox-close" onclick="event.stopPropagation(); closeLightbox()" aria-label="Fechar">×</button>
         <img id="lightboxImage" class="lightbox-content" src="" alt="" onclick="event.stopPropagation()">
     </div>
 
-    <script src="https://unpkg.com/lenis@1.3.8/dist/lenis.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <script src="script.js?v=35"></script>
+    <script defer src="script.js?v=36"></script>
+    <script defer src="resources/vendor/lenis-1.3.8.min.js"></script>
+    <script defer src="resources/vendor/gsap-3.12.5.min.js"></script>
+    <script defer src="resources/vendor/ScrollTrigger-3.12.5.min.js"></script>
+    <script defer src="motion.js?v=1"></script>
 </body>
 
 </html>

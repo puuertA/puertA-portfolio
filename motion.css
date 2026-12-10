@@ -1,0 +1,271 @@
+/* Motion tokens are the shared source for CSS, GSAP and WAAPI. */
+:root {
+    --motion-instant: 100ms;
+    --motion-fast: 150ms;
+    --motion-normal: 250ms;
+    --motion-medium: 400ms;
+    --motion-slow: 600ms;
+    --motion-cinematic: 900ms;
+    --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-page: cubic-bezier(0.76, 0, 0.24, 1);
+    --ease-bounce: cubic-bezier(0.34, 1.35, 0.64, 1);
+    --ease-hover: cubic-bezier(0.16, 1, 0.3, 1);
+    --motion-distance-small: 8px;
+    --motion-distance-reveal: 20px;
+    --motion-distance-card: 4px;
+    --motion-stagger: 45ms;
+}
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+.sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+:where(a, button, input, textarea, [tabindex]):focus-visible {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 5px;
+}
+.section :where(a, button, input, textarea, [tabindex]):focus-visible {
+    outline-color: var(--section-accent, var(--color-blue));
+}
+.skip-link {
+    position: fixed; top: 8px; left: 8px; z-index: 10001;
+    padding: 0.75rem 1rem; background: var(--color-yellow); color: #111;
+    border: 3px solid #111; box-shadow: 5px 5px 0 #111;
+    transform: translateY(-180%);
+}
+.skip-link:focus { transform: none; }
+
+/* Retire legacy perpetual motion and pre-reveal hidden states. */
+.neo-decorations *, .section-projetos::before, .section-tecnologias::after,
+.section-title, .sobre-card, .sobre-image, .tech-stack, .contato-wrapper,
+.header, .hero-title span, .hero-actions .btn, .tech-item, .project-title,
+.project-status-badge, .sobre-tags > span, .camera-card {
+    animation: none;
+}
+.section-title, .sobre-card, .sobre-image, .tech-stack, .contato-wrapper,
+.contato-wrapper > *, .camera-sequence-item {
+    opacity: 1; visibility: visible;
+}
+.section-title, .sobre-card, .tech-stack, .contato-wrapper { transform: none; }
+.hero-prelude { display: none; }
+.hero-stage, .hero-frame, .hero-video, .hero-scroll-indicator, .hero-corner,
+.camera-grid, .camera-world, .camera-cards, .camera-orbit, .camera-sequence-item, .hero-reveal-inner, .photo-decor,
+.section-projetos .project-card, .gallery-image, .project-button-label, .project-button-arrow {
+    will-change: auto;
+}
+
+/* The opening is CSS-driven: it starts at paint, has no dependency on a CDN,
+   leaves the UI usable, and finishes even if application JavaScript fails. */
+@media (prefers-reduced-motion: no-preference) {
+    html.motion-allowed .header { animation: motion-header 500ms var(--ease-reveal) 60ms backwards; }
+    html.motion-allowed .hero-frame { animation: motion-frame 600ms var(--ease-reveal) backwards; }
+    html.motion-allowed .hero-meta { animation: motion-rule 500ms var(--ease-reveal) 100ms backwards; }
+    html.motion-allowed .hero-reveal-inner { animation: motion-type 650ms var(--ease-reveal) 180ms backwards !important; }
+    html.motion-allowed .hero-title-accent .hero-reveal-inner { animation-delay: 270ms !important; }
+    html.motion-allowed .hero-bottom { animation: motion-copy 450ms var(--ease-reveal) 370ms backwards; }
+    html.motion-allowed .hero-actions { animation: motion-copy 400ms var(--ease-reveal) 480ms backwards; }
+    html.motion-allowed .hero-corner, html.motion-allowed .hero-scroll-indicator { animation: motion-copy 350ms var(--ease-reveal) 560ms backwards; }
+}
+@keyframes motion-header { from { opacity: 0; transform: translateY(-22px); } }
+@keyframes motion-frame { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes motion-rule { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes motion-type { from { transform: translateY(115%) rotate(2deg); } to { transform: translateY(0) rotate(0); } }
+@keyframes motion-copy { from { opacity: 0; transform: translateY(16px); } }
+
+.motion-word-mask { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: 0.13em; margin-bottom: -0.13em; }
+.motion-word { display: inline-block; transform-origin: left bottom; }
+.motion-text { display: inline; }
+.rolling-mask { position: relative; display: inline-block; overflow: hidden; vertical-align: middle; line-height: 1.35; }
+.rolling-original, .rolling-clone { display: block; transition: transform var(--motion-medium) var(--ease-reveal); }
+.rolling-clone { position: absolute; inset: 0; transform: translateY(110%); }
+.nav-link:focus-visible .rolling-original, .footer-meta a:focus-visible .rolling-original { transform: translateY(-110%); }
+.nav-link:focus-visible .rolling-clone, .footer-meta a:focus-visible .rolling-clone { transform: translateY(0); }
+.header .nav-link { transition: background-color var(--motion-fast), color var(--motion-fast), box-shadow var(--motion-fast), translate var(--motion-fast) var(--ease-hover); }
+.header .nav-link::after { transition: transform var(--motion-medium) var(--ease-reveal); }
+.header .header-content { transition-duration: var(--motion-normal); }
+body, .section-hero, .section-camera, .section-sobre, .section-projetos, .section-tecnologias, .section-contato {
+    transition: background-color var(--motion-normal), color var(--motion-normal), border-color var(--motion-normal);
+}
+.header .nav-link.active { translate: 0 0; }
+.nav-link .rolling-mask::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform var(--motion-normal) var(--ease-reveal); }
+.nav-link.active .rolling-mask::after { transform: scaleX(1); }
+.nav-link:active { translate: 2px 2px; }
+.menu-toggle span { transition: transform var(--motion-normal) var(--ease-reveal), opacity var(--motion-fast); }
+.menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+/* Solid object interactions. Transforms used by reveal animations remain free. */
+.btn, .theme-toggle, .menu-toggle, .project-nav, .project-indicator,
+.social-card, .tech-item, .sobre-tags > span, .tag, .camera-card {
+    transition: translate var(--motion-normal) var(--ease-hover),
+        rotate var(--motion-normal) var(--ease-hover),
+        box-shadow var(--motion-normal) var(--ease-hover),
+        background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
+}
+.btn::before { transition-duration: var(--motion-normal); }
+.magnetic-content { display: inline-flex; justify-content: center; align-items: center; gap: .4em; translate: var(--magnet-x, 0px) var(--magnet-y, 0px); transition: translate var(--motion-medium) var(--ease-reveal); }
+.section-projetos .project-button-arrow { opacity: 1; transform: none; transition: translate var(--motion-normal) var(--ease-reveal); }
+.section-projetos .project-buttons .btn:hover { padding-right: var(--spacing-lg); }
+.section-projetos .project-buttons .btn:hover .project-button-arrow { translate: 3px -3px; }
+.btn:active, .fullscreen-hero .hero-actions .btn:active, .section-projetos .project-nav:active,
+.theme-toggle:active, .menu-toggle:active, .section-projetos .project-indicator:active,
+.section-contato .social-card:active {
+    translate: 3px 3px; transform: none; box-shadow: 1px 1px 0 var(--section-panel-line, var(--nav-line, var(--color-black)));
+    transition-duration: var(--motion-instant);
+}
+.btn[disabled], .btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; translate: 0 0; }
+.btn[aria-busy="true"] { opacity: .85; cursor: progress; }
+.btn[data-state="success"] { background: var(--color-yellow); color: #111; }
+.btn[data-state="error"] { background: var(--color-salmon); color: #111; }
+.btn[aria-busy="true"]::after {
+    content: ''; display: inline-block; width: 1em; height: 1em; margin-left: .7em;
+    border: 2px solid currentColor; border-right-color: transparent;
+    animation: motion-loading 700ms linear infinite;
+}
+@keyframes motion-loading { to { transform: rotate(1turn); } }
+.form-group { position: relative; }
+.section-contato .form-input, .section-contato .form-textarea {
+    transition: box-shadow var(--motion-fast) var(--ease-hover), border-color var(--motion-fast), background-color var(--motion-fast);
+    transform: none;
+}
+.section-contato .form-input:focus, .section-contato .form-textarea:focus {
+    box-shadow: 5px 5px 0 var(--section-accent-alt); transform: none;
+}
+.form-group label { display: inline-block; transition: translate var(--motion-fast) var(--ease-hover); }
+.form-group:focus-within label { translate: 3px 0; }
+.form-group.is-filled label::after { content: ' ✓'; color: inherit; }
+.section-contato [aria-invalid="true"] { border-color: var(--color-salmon); box-shadow: 4px 4px 0 var(--color-salmon); }
+.form-status { min-height: 2.9em; font-size: .85rem; line-height: 1.45; font-weight: 600; overflow-wrap: anywhere; }
+.toast { animation: none; }
+
+/* A fixed-size stage avoids height jumps; the outgoing card stays in its layer. */
+body.portfolio-ready .section-projetos .project-card {
+    position: absolute; inset: 0; opacity: 0; visibility: hidden; transform: none;
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+    pointer-events: none; transition: translate var(--motion-medium) var(--ease-reveal), box-shadow var(--motion-medium) var(--ease-reveal);
+}
+body.portfolio-ready .section-projetos .project-card.active { opacity: 1; visibility: visible; pointer-events: auto; z-index: 2; }
+body.portfolio-ready .section-projetos .project-card.is-exiting { opacity: 1; visibility: visible; z-index: 1; }
+.section-projetos .project-card:active { translate: 2px 2px; box-shadow: 5px 5px 0 var(--section-accent-alt); }
+.gallery-open { display: block; width: 100%; height: 100%; border: 0; background: transparent; padding: 0; cursor: zoom-in; overflow: hidden; }
+.gallery-open:focus-visible { outline-offset: -5px; }
+.gallery-item { transition: none; }
+.gallery-item:not(.active) { visibility: hidden; }
+.gallery-item.active { visibility: visible; }
+.gallery-image { transition: scale var(--motion-slow) var(--ease-reveal); }
+.gallery-dot { padding: 0; cursor: pointer; position: relative; }
+.gallery-dot::after { content: ''; position: absolute; inset: -9px; }
+.project-info-icon { cursor: help; }
+.project-info-tooltip { pointer-events: none; translate: 0 6px; transition: opacity var(--motion-fast), translate var(--motion-normal) var(--ease-reveal); }
+.project-info-icon:hover .project-info-tooltip, .project-info-icon:focus .project-info-tooltip { opacity: 1; visibility: visible; translate: 0 0; }
+.lightbox { transition: none; }
+.lightbox-close { transition: rotate var(--motion-normal) var(--ease-hover), translate var(--motion-fast); }
+.lightbox-close:hover { transform: none; rotate: 8deg; }
+.photo-decor { transition-duration: var(--motion-medium); transition-timing-function: var(--ease-bounce); }
+.section-sobre .sobre-image, .section-sobre .sobre-image img { transition-duration: var(--motion-medium); transition-timing-function: var(--ease-reveal); }
+@media (min-width: 901px) {
+    body.portfolio-ready .section-projetos .project-card.has-gallery .project-gallery-carousel {
+        display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; align-self: stretch;
+    }
+    body.portfolio-ready .section-projetos .project-card.has-gallery .gallery-slides { height: 100%; min-height: 0; }
+}
+
+.motion-curtain { position: fixed; inset: 0; z-index: 10000; display: grid; grid-template-columns: repeat(3, 1fr); pointer-events: none; visibility: hidden; overflow: clip; color: #111; }
+.motion-curtain.is-running { visibility: visible; }
+.curtain-panel { height: 100%; background: var(--color-yellow); border-right: 3px solid #111; transform: translateY(102%); }
+.curtain-panel:last-of-type { border-right: 0; }
+.curtain-index { position: absolute; left: 5vw; top: 10vh; font: 900 .8rem 'Courier New', monospace; }
+.curtain-label { position: absolute; left: 5vw; right: 5vw; bottom: 14vh; font-size: clamp(2.7rem, 11vw, 10rem); font-weight: 900; line-height: .9; letter-spacing: -.07em; text-transform: uppercase; overflow-wrap: anywhere; }
+.motion-cursor { position: fixed; top: 0; left: 0; z-index: 10002; pointer-events: none; width: 9px; height: 9px; border: 2px solid #111; background: var(--color-yellow); opacity: 0; color: #111; font: 900 10px/1 'Courier New', monospace; white-space: nowrap; transition: opacity var(--motion-instant), background-color var(--motion-fast); }
+.motion-cursor.is-visible { opacity: 1; }
+.motion-cursor.has-label { width: auto; height: auto; padding: 8px 10px; box-shadow: 3px 3px 0 #111; }
+.motion-reading-progress { position: fixed; z-index: 9998; top: 0; left: 0; width: 100%; height: 3px; background: var(--color-salmon); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+
+@media (hover: hover) and (pointer: fine) {
+    .nav-link:hover .rolling-original, .footer-meta a:hover .rolling-original { transform: translateY(-110%); }
+    .nav-link:hover .rolling-clone, .footer-meta a:hover .rolling-clone { transform: translateY(0); }
+    .btn:hover, .fullscreen-hero .hero-actions .btn:hover { translate: -2px -2px; transform: none; }
+    .theme-toggle:hover, .menu-toggle:hover { transform: none; translate: -2px -2px; }
+    .section-tecnologias .tech-stack { transition: translate var(--motion-medium) var(--ease-reveal), box-shadow var(--motion-medium) var(--ease-reveal); }
+    .section-tecnologias .tech-stack:hover { transform: none; translate: -3px -3px; }
+    .section-projetos .project-card.active:hover { translate: -4px -4px; box-shadow: 14px 14px 0 var(--section-accent-alt); transform: none; }
+    .section-projetos .project-card.active:active { translate: 3px 3px; box-shadow: 5px 5px 0 var(--section-accent-alt); }
+    .project-card:hover .gallery-image { scale: 1.045; }
+    .section-projetos .tag:hover { translate: 0 -2px; rotate: -2deg; transform: none; }
+    .section-tecnologias .tech-item:hover { translate: -2px -3px; rotate: -1.5deg; transform: none; }
+    .section-tecnologias .tech-item:hover .tech-icon { rotate: 5deg; }
+    .tech-icon { transition: rotate var(--motion-medium) var(--ease-bounce); }
+    .section-contato .social-card:hover { translate: -3px -3px; transform: none; }
+    .section-contato .social-card::after { transition: translate var(--motion-normal) var(--ease-reveal); }
+    .section-contato .social-card:hover::after { translate: 3px -3px; }
+    .sobre-tags > span:hover, .academic-coursework li:hover { rotate: -2deg; translate: 0 -2px; }
+    .camera-card:hover { translate: -3px -3px; box-shadow: 10px 10px 0 #111; }
+}
+
+/* Without application JS every project is readable, in the same visual system. */
+body:not(.portfolio-ready) .section-projetos .projetos-carousel { height: auto; display: grid; gap: 2rem; }
+body:not(.portfolio-ready) .section-projetos .project-card { position: relative; opacity: 1; visibility: visible; transform: none; height: auto; min-height: 480px; pointer-events: auto; }
+body:not(.portfolio-ready) .project-nav, body:not(.portfolio-ready) .project-indicators,
+body:not(.portfolio-ready) .gallery-nav, body:not(.portfolio-ready) .gallery-dots,
+body:not(.portfolio-ready) .theme-toggle, body:not(.portfolio-ready) .menu-toggle { display: none; }
+body:not(.portfolio-ready) .gallery-open { pointer-events: none; }
+body:not(.portfolio-ready) .sobre-image { opacity: 1; visibility: visible; transform: none; }
+
+@media (max-width: 900px), (hover: none) {
+    .motion-cursor { display: none; }
+    .camera-pin { height: auto; min-height: 100svh; }
+    .camera-world { height: auto; }
+    .camera-progress { display: none; }
+    .magnetic-content { translate: 0 0; }
+}
+@media (max-width: 768px) {
+    .section-projetos .project-indicators { display: flex; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--section-line) transparent; padding-bottom: 6px; margin-bottom: -6px; scroll-snap-type: x proximity; }
+    .section-projetos .project-indicator { flex: 0 0 40px; min-width: 40px; scroll-snap-align: center; }
+    .header .nav { transition: max-height var(--motion-medium) var(--ease-reveal), padding var(--motion-normal), margin var(--motion-normal); visibility: hidden; }
+    .header .nav.active { visibility: visible; }
+    .nav .nav-link { opacity: 0; translate: 0 -6px; }
+    .nav.active .nav-link { opacity: 1; translate: 0 0; transition: opacity var(--motion-normal), translate var(--motion-normal) var(--ease-reveal); }
+    .nav.active .nav-link:nth-child(2) { transition-delay: 25ms; }
+    .nav.active .nav-link:nth-child(3) { transition-delay: 50ms; }
+    .nav.active .nav-link:nth-child(4) { transition-delay: 75ms; }
+    .nav.active .nav-link:nth-child(5) { transition-delay: 100ms; }
+    .curtain-index { top: 15vh; }
+    body:not(.portfolio-ready) .header .nav { max-height: none; visibility: visible; }
+    body:not(.portfolio-ready) .nav .nav-link { opacity: 1; translate: none; }
+    .section-projetos .project-buttons .btn:hover { padding-right: .45rem; }
+    .camera-world { padding-bottom: 4rem; }
+}
+
+/* Changing the preference live also cancels active JS work. The class mirrors
+   that preference for consistent cleanup and a testable reduced-motion mode. */
+body.motion-reduced *, body.motion-reduced *::before, body.motion-reduced *::after {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+body.motion-reduced .motion-cursor, body.motion-reduced .motion-curtain, body.motion-reduced .motion-reading-progress { display: none; }
+body.motion-reduced .rolling-original, body.motion-reduced .rolling-clone,
+body.motion-reduced .magnetic-content { transform: none !important; translate: none !important; }
+body.motion-reduced .rolling-clone { visibility: hidden; }
+body.motion-reduced :is(.project-card, .btn, .tech-item, .camera-card):hover { translate: none !important; rotate: none !important; }
+body.motion-reduced .gallery-image { scale: 1 !important; }
+body.motion-reduced .camera-pin { height: auto; min-height: auto; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .motion-cursor, .motion-curtain, .motion-reading-progress { display: none !important; }
+    .rolling-original { transform: none !important; }
+    .rolling-clone { visibility: hidden; }
+    .magnetic-content { translate: none !important; }
+    .project-card:hover, .btn:hover, .tech-item:hover, .camera-card:hover { translate: none !important; rotate: none !important; }
+    .gallery-image { scale: 1 !important; }
+}
