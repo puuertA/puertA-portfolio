@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
-import { renderContent, renderProjects, escapeHTML } from '../scripts/render.mjs';
+import { renderContent, renderProjects, renderFeaturedProjects, escapeHTML } from '../scripts/render.mjs';
 
 const html = await readFile('index.html', 'utf8');
 const { projects } = JSON.parse(await readFile('projects.json', 'utf8'));
@@ -32,4 +32,18 @@ test('gallery controls are keyboard buttons; unavailable project links are expli
     assert.equal((html.match(/aria-disabled="true"/g) || []).length, projects.flatMap(p => p.buttons).filter(b => b.url === '#').length);
     assert.ok(!html.includes('site-booting'));
     assert.ok(!html.includes('id="loadingScreen"'));
+});
+
+test('featured exhibition uses selected real covers and available project links', () => {
+    const featured = projects.filter(project => project.featured);
+    const output = renderFeaturedProjects(projects);
+    assert.equal((output.match(/data-featured-project=/g) || []).length, featured.length);
+    for (const project of featured) {
+        assert.ok(output.includes(`src="${project.cover.src}"`));
+        assert.ok(output.includes(escapeHTML(project.description)));
+        for (const button of project.buttons.filter(button => button.url !== '#')) assert.ok(output.includes(`href="${button.url}"`));
+    }
+    assert.ok(!output.includes('href="#"'));
+    assert.ok(output.includes('href="#lista-projetos"'));
+    assert.ok(output.includes('repositório é privado'));
 });

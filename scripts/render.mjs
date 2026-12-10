@@ -23,8 +23,49 @@ export function renderTechnologies(stacks) {
   return stacks.map((stack, index) => `<div class="tech-stack"><div class="tech-stack-header"><span class="tech-stack-index">${String(index + 1).padStart(2, '0')}</span><h3 class="tech-stack-title">${escapeHTML(stack.title)}</h3></div><div class="tech-list">${stack.technologies.map(tech => `<div class="tech-item" title="${escapeHTML(tech.name)} - ${tech.level}/100" data-tech-name="${escapeHTML(tech.name)}"><span class="tech-icon"><i class="${escapeHTML(tech.icon)}" aria-hidden="true"></i></span><span class="tech-name">${escapeHTML(tech.name)}</span><span class="tech-level">${tech.level}/100</span></div>`).join('')}</div></div>`).join('\n');
 }
 
+export function renderFeaturedProjects(projects) {
+  const featured = projects.filter(project => project.featured && (project.cover || project.images?.length));
+  return featured.map((project, index) => {
+    const cover = project.cover || project.images[0];
+    const number = String(index + 1).padStart(2, '0');
+    const next = featured[index + 1];
+    const links = project.buttons.filter(button => button.url && button.url !== '#');
+    return `<article class="featured-scene ${index % 2 ? 'featured-scene--reverse' : ''}" id="featured-${escapeHTML(project.id)}" aria-labelledby="featured-title-${escapeHTML(project.id)}" data-featured-project="${escapeHTML(project.id)}">
+      <h3 class="sr-only" id="featured-title-${escapeHTML(project.id)}">${escapeHTML(project.title)}</h3>
+      <div class="featured-stage">
+        <span class="featured-ordinal" aria-hidden="true">${number}</span>
+        <div class="featured-intro" aria-hidden="true">
+          <span class="featured-eyebrow">${number} / ${String(featured.length).padStart(2, '0')} — EM DESTAQUE</span>
+          <p class="featured-title">${escapeHTML(project.title)}</p>
+          <span class="featured-category">${project.tags.slice(0, 3).map(tag => escapeHTML(tag.name)).join(' / ')}</span>
+        </div>
+        <div class="featured-window">
+          <button type="button" class="featured-image-action" data-cursor="VER" aria-label="Ampliar ${escapeHTML(cover.alt)}" onclick="openLightbox(this.querySelector('img').src, this.querySelector('img').alt)">
+            <img class="featured-image" src="${escapeHTML(cover.src)}" alt="${escapeHTML(cover.alt)}" width="${cover.width || 1280}" height="${cover.height || 800}" loading="lazy" decoding="async">
+            <span class="featured-image-index" aria-hidden="true">${number} / ${escapeHTML(project.title)} ↗</span>
+          </button>
+        </div>
+        <div class="featured-panel">
+          <span class="featured-detail-index" data-featured-detail>${number} / ${String(featured.length).padStart(2, '0')}</span>
+          <div class="featured-detail-mask"><p class="featured-panel-title" data-featured-detail aria-hidden="true">${escapeHTML(project.title)}</p></div>
+          <p class="featured-description" data-featured-detail>${escapeHTML(project.description)}</p>
+          <div class="featured-tags" aria-label="Tecnologias">${project.tags.map(tag => `<span class="featured-tag ${escapeHTML(tag.class)}" data-featured-detail>${escapeHTML(tag.name)}</span>`).join('')}</div>
+          ${project.info ? `<p class="featured-project-note" data-featured-detail>${escapeHTML(project.info)}</p>` : ''}
+          ${links.length ? `<div class="featured-links">${links.map(button => `<a class="featured-link" href="${escapeHTML(button.url)}" ${button.target ? `target="${escapeHTML(button.target)}" rel="noopener noreferrer"` : ''} data-featured-detail>${escapeHTML(button.text)} <span aria-hidden="true">↗</span></a>`).join('')}</div>` : ''}
+        </div>
+        <div class="featured-scroll-cue" aria-hidden="true"><span>ROLE PARA EXPLORAR</span><span>↓</span></div>
+        <div class="featured-progress" aria-hidden="true"><span></span></div>
+        <a class="featured-next" href="${next ? `#featured-${escapeHTML(next.id)}` : '#lista-projetos'}" data-skip-motion>
+          <span>${next ? 'A SEGUIR' : 'CONTINUE EXPLORANDO'}</span><strong>${next ? escapeHTML(next.title) : 'Todos os projetos'}</strong><span aria-hidden="true">↘</span>
+        </a>
+      </div>
+    </article>`;
+  }).join('\n').replace(/[\t ]+$/gm, '');
+}
+
 export function renderContent(html, projects, stacks) {
   const regions = {
+    featured: renderFeaturedProjects(projects),
     projects: renderProjects(projects),
     indicators: projects.map((p, i) => `<button type="button" class="project-indicator ${i === 0 ? 'active' : ''}" onclick="setProject(${i})" aria-label="Abrir projeto ${escapeHTML(p.title)}" aria-pressed="${i === 0}">${String(i + 1).padStart(2, '0')}</button>`).join('\n'),
     technologies: renderTechnologies(stacks)

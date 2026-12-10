@@ -5,7 +5,7 @@
     "build": "node scripts/build.mjs",
     "content": "node scripts/build.mjs --source",
     "dev": "node scripts/serve.mjs",
-    "lint": "node --check script.js && node --check motion.js && node --check scripts/render.mjs && node --check scripts/build.mjs && node --check scripts/serve.mjs && node --check tests/browser-checks.js",
+    "lint": "node --check script.js && node --check motion.js && node --check featured-projects.js && node --check scripts/render.mjs && node --check scripts/build.mjs && node --check scripts/serve.mjs && node --check tests/browser-checks.js && node --check tests/featured-browser-checks.js",
     "test": "node --test tests/*.test.mjs"
   }
 }

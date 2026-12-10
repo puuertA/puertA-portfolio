@@ -252,9 +252,14 @@
         listen(window, 'resize', hideCursor, { passive: true });
     }
 
-    function initScrollComposition() {
+    function initScrollComposition(refreshFeatured = true) {
+        const featuredAnchor = refreshFeatured ? window.FeaturedProjects?.captureScroll() : null;
         scrollContext?.revert(); scrollContext = null;
-        if (isReduced || !window.gsap || !window.ScrollTrigger) return;
+        if (refreshFeatured) window.FeaturedProjects?.destroy();
+        if (isReduced || !window.gsap || !window.ScrollTrigger) {
+            if (refreshFeatured) window.FeaturedProjects?.init({ reduced: true, anchor: featuredAnchor });
+            return;
+        }
         gsap.registerPlugin(ScrollTrigger);
         scrollContext = gsap.context(() => {
             gsap.to('.hero-stage', { yPercent: -5, ease: 'none', scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: 0.25 } });
@@ -270,6 +275,7 @@
                     .to('.camera-orbit-b', { y: 18, rotation: 10, ease: 'none' }, 0);
             }
         });
+        if (refreshFeatured) window.FeaturedProjects?.init({ reduced: isReduced, anchor: featuredAnchor });
     }
 
     const sections = () => all('section.section[id]');
@@ -405,7 +411,9 @@
         progress = document.createElement('div'); progress.className = 'motion-reading-progress'; progress.setAttribute('aria-hidden', 'true'); document.body.append(progress);
         configureMotion(); initReveals(); initVideo();
         listen(reduced, 'change', configureMotion);
-        listen(desktop, 'change', () => { hideCursor(); configureScroll(); initScrollComposition(); layoutDirty = true; });
+        // FeaturedProjects owns its responsive matchMedia lifecycle. Rebuilding it
+        // here as well races its cleanup and loses the current project on resize.
+        listen(desktop, 'change', () => { hideCursor(); configureScroll(); initScrollComposition(false); layoutDirty = true; });
         listen(fine, 'change', hideCursor);
         listen(window, 'scroll', () => { if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScrollState); }, { passive: true });
         const invalidateLayout = () => { layoutDirty = true; if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScrollState); };
@@ -433,12 +441,13 @@
         active = false;
         controller?.abort(); observer?.disconnect(); lenis?.destroy(); lenis = null;
         scrollContext?.revert(); routeTimeline?.kill();
+        window.FeaturedProjects?.destroy();
         animations.forEach(animation => animation.cancel()); animations.clear();
         cancelAnimationFrame(raf); cancelAnimationFrame(scrollFrame); cancelAnimationFrame(initialFrame); raf = scrollFrame = initialFrame = 0;
         cursor?.remove(); curtain?.remove(); progress?.remove(); clearMagnet(); pointerVisible = false; previousTime = 0;
         history.scrollRestoration = 'auto';
     }
-    window.PortfolioMotion = { init, destroy, tokens, pauseScroll(paused) { if (paused) lenis?.stop(); else lenis?.start(); } };
+    window.PortfolioMotion = { init, destroy, tokens, scrollTo: scrollToPosition, pauseScroll(paused) { if (paused) lenis?.stop(); else lenis?.start(); } };
     if (document.body.classList.contains('portfolio-ready')) {
         try { init(); } catch (error) { destroy(); console.error('Motion enhancement unavailable:', error); }
     }

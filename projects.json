@@ -26,6 +26,13 @@
     },
     {
       "id": "sgn",
+      "featured": true,
+      "cover": {
+        "src": "resources/sgn-screenshot-1.png",
+        "alt": "SGN Dashboard",
+        "width": 1295,
+        "height": 827
+      },
       "title": "SGN",
       "status": "finished",
       "description": "Sistema de gerenciamento completo com dashboard interativo, autenticação e controle de permissões. Projeto desenvolvido para a faculdade na Fábrica de Software Acadêmica.",
@@ -116,6 +123,13 @@
     },
     {
       "id": "anomtalk",
+      "featured": true,
+      "cover": {
+        "src": "resources/featured/anomtalk.png",
+        "alt": "Página inicial do AnomTalk",
+        "width": 1280,
+        "height": 800
+      },
       "title": "AnomTalk",
       "status": "finished",
       "description": "Plataforma de chat anônimo em tempo real com salas temporárias. Sem cadastros, login ou dados pessoais - apenas entre e comece a conversar! Mensagens instantâneas via WebSocket.",
@@ -142,6 +156,13 @@
     },
     {
       "id": "hormatech",
+      "featured": true,
+      "cover": {
+        "src": "resources/featured/hormatech.png",
+        "alt": "Painel do HormaTech",
+        "width": 1280,
+        "height": 800
+      },
       "title": "HormaTech",
       "status": "finished",
       "description": "Sistema web interativo desenvolvido para auxiliar estudos de medicina veterinária. Implementa gráficos dinâmicos e filtros avançados usando HTML, CSS e JavaScript puro.",
