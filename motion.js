@@ -44,6 +44,7 @@
         }
         for (const key of ['small', 'reveal', 'card']) tokens.distance[key] = parseFloat(styles.getPropertyValue(`--motion-distance-${key}`));
         tokens.stagger = parseFloat(styles.getPropertyValue('--motion-stagger')) / 1000;
+        tokens.characterStagger = parseFloat(styles.getPropertyValue('--motion-character-stagger')) / 1000 || 0.028;
     }
     function listen(target, type, callback, options = {}) {
         target.addEventListener(type, callback, { ...options, signal: controller.signal });
@@ -67,15 +68,52 @@
         accessible.className = 'sr-only'; accessible.textContent = text;
         const visual = document.createElement('span');
         visual.className = 'motion-text'; visual.setAttribute('aria-hidden', 'true');
+        const segmenter = typeof Intl.Segmenter === 'function'
+            ? new Intl.Segmenter('pt-BR', { granularity: 'grapheme' }) : null;
         text.split(/(\s+)/).forEach(word => {
             if (/^\s+$/.test(word)) visual.append(document.createTextNode(word));
             else {
                 const mask = document.createElement('span'); mask.className = 'motion-word-mask';
-                const inner = document.createElement('span'); inner.className = 'motion-word'; inner.textContent = word;
+                const inner = document.createElement('span'); inner.className = 'motion-word';
+                // Keep words intact for wrapping and accented letters intact for
+                // animation. Only the visual copy is split for screen readers.
+                const characters = segmenter ? [...segmenter.segment(word)].map(part => part.segment) : Array.from(word);
+                characters.forEach(character => {
+                    const letter = document.createElement('span');
+                    letter.className = 'motion-character'; letter.textContent = character;
+                    inner.append(letter);
+                });
                 mask.append(inner); visual.append(mask);
             }
         });
         title.replaceChildren(accessible, visual);
+    }
+    function fitTitleCharacters(title) {
+        const size = parseFloat(getComputedStyle(title).fontSize);
+        const measurements = all('.motion-word', title).map(word => {
+            const sample = document.createElement('span');
+            sample.className = 'motion-type-measure'; sample.textContent = word.textContent;
+            sample.setAttribute('aria-hidden', 'true'); title.append(sample);
+            return { sample, characters: all('.motion-character', word) };
+        });
+        const widths = [];
+        // Native caret positions retain the font's kerning. Independent inline
+        // blocks otherwise widen words and can push a final letter to a new line.
+        measurements.forEach(({ sample, characters }) => {
+            const range = document.createRange();
+            let offset = 0;
+            range.setStart(sample.firstChild, 0); range.collapse(true);
+            let left = range.getBoundingClientRect().left;
+            characters.forEach(character => {
+                offset += character.textContent.length;
+                range.setStart(sample.firstChild, offset); range.collapse(true);
+                const right = range.getBoundingClientRect().left;
+                widths.push({ character, width: (right - left) / size });
+                left = right;
+            });
+        });
+        measurements.forEach(({ sample }) => sample.remove());
+        widths.forEach(({ character, width }) => { character.style.inlineSize = `${width}em`; });
     }
     function reveal(element) {
         if (seen.has(element)) return;
@@ -83,9 +121,12 @@
         const variant = element.dataset.reveal;
         const delay = Number(element.dataset.revealDelay || 0);
         if (variant === 'title') {
-            all('.motion-word', element).forEach((word, i) => animate(word,
-                [{ transform: 'translateY(110%) rotate(3deg)' }, { transform: 'translateY(0) rotate(0)' }],
-                { delay: i * tokens.stagger * 1000, fill: 'backwards' }));
+            const characters = all('.motion-character', element);
+            const step = Math.min(tokens.characterStagger, 0.55 / Math.max(1, characters.length - 1));
+            const afterCurtain = curtain?.classList.contains('is-running') ? 180 : 0;
+            characters.forEach((character, i) => animate(character,
+                [{ opacity: 0, transform: 'translateY(115%) rotate(6deg)' }, { opacity: 1, transform: 'translateY(0) rotate(0)' }],
+                { duration: tokens.duration.medium * 1000, delay: afterCurtain + delay + i * step * 1000, fill: 'backwards' }));
         } else if (variant === 'image') {
             animate(element, [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { delay, duration: 650 });
         } else if (variant === 'sticker') {
@@ -97,7 +138,10 @@
         }
     }
     function initReveals() {
-        all('.section-title').forEach(title => { splitTitle(title); title.dataset.reveal = 'title'; });
+        const titles = all('.section-title, .camera-title-line');
+        titles.forEach(title => { splitTitle(title); fitTitleCharacters(title); title.dataset.reveal = 'title'; });
+        document.fonts?.ready.then(() => { if (active) titles.forEach(fitTitleCharacters); });
+        all('.camera-title-line').forEach((line, i) => { line.dataset.revealDelay = String(i * 100); });
         const groups = [
             ['.section-index, .section-note, .sobre-eyebrow, .academic-label, .academic-semester', 'sticker'],
             ['.sobre-content, .sobre-academic, .contato-form-container, .contato-social-container, .tech-stack, .projetos-carousel-wrapper', 'panel'],
@@ -107,7 +151,7 @@
             ['.sobre-text p, .form-group, .social-card', 'copy'],
             ['.tech-item, .sobre-tags > span, .academic-coursework li', 'sticker'],
             ['.camera-topbar, .footer-grid', 'rule'],
-            ['.camera-title-line, .camera-kicker', 'copy'],
+            ['.camera-kicker', 'copy'],
             ['.camera-card', 'sticker']
         ];
         groups.forEach(([selector, type]) => all(selector).forEach((el, i) => {
@@ -285,7 +329,7 @@
         const title = one('.section-title, .camera-title, .hero-title', element);
         label.textContent = element.id === 'inicio' ? 'puertA' : element.id === 'processo' ? 'Processo' : title?.textContent.trim().replace(/\s+/g, ' ') || element.id;
         // Split headings contain an accessible copy; use that exact text once.
-        if (title && one('.sr-only', title)) label.textContent = one('.sr-only', title).textContent;
+        if (title && element.id !== 'processo' && one('.sr-only', title)) label.textContent = one('.sr-only', title).textContent;
         // Reset the pixel translation parsed from CSS before using percentages;
         // otherwise GSAP can add both offsets and leave the old page uncovered.
         if (!alreadyRunning) gsap.set(panels, { y: 0, yPercent: 102 });

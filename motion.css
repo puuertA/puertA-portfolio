@@ -14,6 +14,7 @@
     --motion-distance-reveal: 20px;
     --motion-distance-card: 4px;
     --motion-stagger: 45ms;
+    --motion-character-stagger: 28ms;
     --motion-physical-transition: translate var(--motion-normal) var(--ease-hover),
         rotate var(--motion-normal) var(--ease-hover), scale var(--motion-normal) var(--ease-hover),
         box-shadow var(--motion-normal) var(--ease-hover), background-color var(--motion-fast),
@@ -87,8 +88,10 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes motion-type { from { transform: translateY(115%) rotate(2deg); } to { transform: translateY(0) rotate(0); } }
 @keyframes motion-copy { from { opacity: 0; transform: translateY(16px); } }
 
-.motion-word-mask { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: 0.13em; margin-bottom: -0.13em; }
-.motion-word { display: inline-block; transform-origin: left bottom; }
+.motion-word-mask { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: 0.13em; margin-bottom: -0.13em; padding-inline-end: .1em; margin-inline-end: -.1em; }
+.motion-word { display: inline-block; white-space: nowrap; transform-origin: left bottom; }
+.motion-character { display: inline-block; transform-origin: 50% 100%; }
+.motion-type-measure { position: absolute; visibility: hidden; display: inline-block; white-space: pre; padding: 0; margin: 0; border: 0; }
 .motion-text { display: inline; }
 .rolling-mask { position: relative; display: inline-block; overflow: hidden; vertical-align: middle; line-height: 1.35; }
 .rolling-original, .rolling-clone { display: block; transition: transform var(--motion-medium) var(--ease-reveal); }
